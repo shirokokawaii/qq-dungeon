@@ -73,7 +73,8 @@ function fireShock(source, gearOverride) {
 
   events.emit('trigger', state.lastTrigger);
 
-  if (res.ok && cfg().trigger.notifyGroup && source && source.groupId) {
+  // 通知文案：群内触发发到群里；好友私聊触发则私聊回复戳你的好友
+  if (res.ok && cfg().trigger.notifyGroup && source && source.type === 'qq') {
     const text = cfg().trigger.notifyText
       .replace(/\{gear\}/g, gear.name)
       .replace(/\{strength\}/g, String(gear.strength))
@@ -82,7 +83,8 @@ function fireShock(source, gearOverride) {
       .replace(/\{freq\}/g, String(gear.freqMs))
       .replace(/\{user\}/g, source.userId)
       .replace(/\{target\}/g, source.targetId || '');
-    onebot.sendGroupMessage(source.groupId, text);
+    if (source.groupId) onebot.sendGroupMessage(source.groupId, text);
+    else if (source.userId) onebot.sendPrivateMessage(source.userId, text);
   }
   return state.lastTrigger;
 }

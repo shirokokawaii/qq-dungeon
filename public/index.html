@@ -171,7 +171,7 @@ main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)
     </div>
     <div class="kv chk"><input type="checkbox" id="f-stack"><label for="f-stack">叠加时长（波形未结束时再次触发追加时长，不中断当前波形）</label></div>
     <div class="kv chk"><input type="checkbox" id="f-strengthretry"><label for="f-strengthretry">强度指令重发（每次电击 150ms 后再发一次，防止 App 端强度丢失）</label></div>
-    <div class="kv chk"><input type="checkbox" id="f-notify"><label for="f-notify">触发后在群里发消息</label></div>
+    <div class="kv chk"><input type="checkbox" id="f-notify"><label for="f-notify">触发后发送通知（群内触发发群消息 / 好友私聊戳发私聊）</label></div>
     <div class="kv"><label>通知文案</label><input type="text" id="f-notifytext"><span class="hint">占位符 {gear} {strength} {channel} {duration} {freq} {user} {target}</span></div>
     <div class="btn-row"><button class="btn primary" onclick="saveConfig()">保存触发设置</button></div>
   </section>

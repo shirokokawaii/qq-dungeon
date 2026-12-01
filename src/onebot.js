@@ -120,6 +120,13 @@ class OneBotClient extends EventEmitter {
       message: [{ type: 'text', data: { text: String(text) } }],
     });
   }
+
+  sendPrivateMessage(userId, text) {
+    return this.sendApi('send_private_msg', {
+      user_id: userId,
+      message: [{ type: 'text', data: { text: String(text) } }],
+    });
+  }
 }
 
 module.exports = OneBotClient;
