@@ -1,0 +1,19 @@
+{
+  "name": "qq-dungeon",
+  "version": "1.0.0",
+  "description": "QQ 戳一戳联动 DG-LAB 郊狼脉冲主机 - OneBot V11 正向 WebSocket + DG-LAB Socket 中继",
+  "main": "src/index.js",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "cap-widget": "^0.1.57",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
