@@ -167,7 +167,9 @@ main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)
       <select id="f-mode">
         <option value="fixed">固定档位（每次都用当前档）</option>
         <option value="cycle">循环递增（每次触发换下一档）</option>
+        <option value="random">随机档位（每次触发随机换一档）</option>
       </select>
+      <span class="hint">随机档位：每次触发后从全部档位中随机挑一档作为下次档位（自动避开当前档，不会连续两次相同）</span>
     </div>
     <div class="kv chk"><input type="checkbox" id="f-stack"><label for="f-stack">叠加时长（波形未结束时再次触发追加时长，不中断当前波形）</label></div>
     <div class="kv chk"><input type="checkbox" id="f-strengthretry"><label for="f-strengthretry">强度指令重发（每次电击 150ms 后再发一次，防止 App 端强度丢失）</label></div>
@@ -228,6 +230,8 @@ main { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)
 let CONFIG = null;
 let lastClientId = '';
 let logEl, toastTimer;
+// 档位模式文案（与服务器 trigger.gearMode 对应）
+const GEAR_MODE_TEXT = { fixed: '固定档位', cycle: '循环递增', random: '随机档位' };
 const $ = (id) => document.getElementById(id);
 
 function toast(msg) {
@@ -262,7 +266,7 @@ function applyStatus(st) {
   setBadge('badge-onebot', st.onebot.connected ? 'ok' : 'bad', st.onebot.connected ? 'OneBot 已连接' : 'OneBot 未连接');
   setBadge('badge-dglab', 'ok', '内置中继就绪');
   setBadge('badge-pair', st.dglab.paired ? 'ok' : 'warn', st.dglab.paired ? 'App 已配对' : 'App 未接入');
-  setBadge('badge-gear', 'ok', '当前档位 ' + st.trigger.currentGear + ' · ' + st.trigger.gearName);
+  setBadge('badge-gear', 'ok', '当前档位 ' + st.trigger.currentGear + ' · ' + st.trigger.gearName + ' · ' + (GEAR_MODE_TEXT[st.trigger.gearMode] || GEAR_MODE_TEXT.fixed));
   $('st-onebot-url').textContent = st.onebot.url || '-';
   $('st-self-id').textContent = st.onebot.selfId ? String(st.onebot.selfId) : '-';
   // 页面若用 127.0.0.1 / localhost 打开，回环地址对手机无效，改用服务器探测的局域网地址
@@ -279,7 +283,7 @@ function applyStatus(st) {
   $('st-pulse').textContent = pl.length ? pl.join(' | ') : '无';
   updateCooldown();
 
-  // 服务器档位可能因循环模式/群命令而变化，页面保持同步，防止保存时用旧值覆盖
+  // 服务器档位可能因循环递增/随机档位模式或群命令而变化，页面保持同步，防止保存时用旧值覆盖
   if (CONFIG && st.trigger.currentGear && CONFIG.currentGear !== st.trigger.currentGear) {
     CONFIG.currentGear = st.trigger.currentGear;
     syncGearHighlight();
@@ -325,7 +329,7 @@ function fillForm() {
   $('f-friendqq').value = (t.friendQq || []).join(' ');
   $('f-cooldown').value = t.cooldownSec;
   $('f-pokededup').value = t.pokeDedupSec;
-  $('f-mode').value = t.gearMode;
+  $('f-mode').value = ['fixed', 'cycle', 'random'].includes(t.gearMode) ? t.gearMode : 'fixed';
   $('f-stack').checked = !!t.stack;
   $('f-strengthretry').checked = !!t.strengthRetry;
   $('f-notify').checked = !!t.notifyGroup;

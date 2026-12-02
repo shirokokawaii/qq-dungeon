@@ -26,7 +26,7 @@ const DEFAULTS = {
     strengthRetry: true,      // 每次电击额外重发一次强度指令，防止 App 端强度丢失
     notifyGroup: true,
     notifyText: '【电击联动】{gear}（通道 {channel} 强度 {strength}，{duration} 秒）',
-    gearMode: 'fixed',
+    gearMode: 'fixed',        // 档位模式：fixed=每次用当前档位 cycle=每次换下一档 random=每次随机一档
   },
   gears: [
     { name: '一档 · 轻颤', channel: 'A', strength: 20, freqMs: 100, waveStrength: 40, durationSec: 1 },
@@ -110,7 +110,7 @@ function normalize(raw) {
       strengthRetry: trig.strengthRetry !== undefined ? !!trig.strengthRetry : DEFAULTS.trigger.strengthRetry,
       notifyGroup: trig.notifyGroup !== undefined ? !!trig.notifyGroup : DEFAULTS.trigger.notifyGroup,
       notifyText: String(trig.notifyText || DEFAULTS.trigger.notifyText),
-      gearMode: trig.gearMode === 'cycle' ? 'cycle' : 'fixed',
+      gearMode: trig.gearMode === 'cycle' || trig.gearMode === 'random' ? trig.gearMode : 'fixed',
     },
     gears,
     currentGear: clamp(src.currentGear, 1, gears.length),

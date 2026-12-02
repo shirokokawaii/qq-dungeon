@@ -35,6 +35,24 @@ function currentGear() {
   return gears[cfg().currentGear - 1] || gears[0];
 }
 
+// 档位模式文案：fixed=固定档位 / cycle=循环递增 / random=随机档位
+function gearModeText() {
+  const mode = cfg().trigger.gearMode;
+  if (mode === 'cycle') return '循环';
+  if (mode === 'random') return '随机';
+  return '固定';
+}
+
+// 随机模式挑下一档：从全部档位中随机选一档，并排除当前档位（避免连续两次随机到同一档）
+function pickRandomGearIndex() {
+  const total = cfg().gears.length;
+  if (total <= 1) return 1;
+  const cur = cfg().currentGear;
+  const candidates = [];
+  for (let n = 1; n <= total; n++) if (n !== cur) candidates.push(n);
+  return candidates[crypto.randomInt(0, candidates.length)];
+}
+
 function fireShock(source, gearOverride) {
   const gear = gearOverride || currentGear();
   if (gear.customWave && String(gear.customWave).trim() && !hasCustomWave(gear)) {
@@ -64,11 +82,18 @@ function fireShock(source, gearOverride) {
     logger.warn(`联动触发失败: ${res.reason} | 来源: ${state.lastTrigger.source}`);
   }
 
-  // 循环递增只对自动触发/当前档位测试生效；单独测试某一档（指定档位）不改变当前档位
-  if (res.ok && cfg().trigger.gearMode === 'cycle' && !gearOverride) {
-    cfg().currentGear = (cfg().currentGear % cfg().gears.length) + 1;
-    config.save();
-    logger.info(`档位循环模式: 下次触发将使用 ${currentGear().name}`);
+  // 循环递增 / 随机档位只对自动触发、当前档位测试生效；单独测试某一档（指定档位）不改变当前档位
+  if (res.ok && !gearOverride) {
+    const mode = cfg().trigger.gearMode;
+    if (mode === 'cycle') {
+      cfg().currentGear = (cfg().currentGear % cfg().gears.length) + 1;
+      config.save();
+      logger.info(`档位循环模式: 下次触发将使用 ${currentGear().name}`);
+    } else if (mode === 'random') {
+      cfg().currentGear = pickRandomGearIndex();
+      config.save();
+      logger.info(`档位随机模式: 下次触发将随机使用 ${currentGear().name}`);
+    }
   }
 
   events.emit('trigger', state.lastTrigger);
@@ -171,7 +196,7 @@ function handleCommand(ev) {
 
   if (text === '/档位' || text === '/档位帮助') {
     const lines = c.gears.map((g, i) => `${i + 1}. ${g.name}｜强度${g.strength}｜${g.freqMs}ms｜${g.durationSec}s${i === c.currentGear - 1 ? ' ←当前' : ''}`);
-    reply(`当前档位: ${currentGear().name}\n${lines.join('\n')}\n管理员: /档位 <编号> 切换 ｜ /电 立即触发 ｜ /电停 紧急停止`);
+    reply(`当前档位: ${currentGear().name}（档位模式: ${gearModeText()}）\n${lines.join('\n')}\n管理员: /档位 <编号> 切换 ｜ /电 立即触发 ｜ /电停 紧急停止`);
     return;
   }
 
@@ -251,7 +276,7 @@ if (cfg().trigger.enabled) {
   if (scene !== 'group') parts.push(`好友私聊戳(${cfg().trigger.friendQq.join(',') || '任意好友'})`);
   logger.info(`触发规则[${sceneText}]: ${parts.join(' / ') || '未配置目标'}`);
 }
-logger.info(`当前档位: ${cfg().currentGear} (${currentGear().name})，档位模式: ${cfg().trigger.gearMode === 'cycle' ? '循环' : '固定'}`);
+logger.info(`当前档位: ${cfg().currentGear} (${currentGear().name})，档位模式: ${gearModeText()}`);
 
 process.on('unhandledRejection', (e) => logger.error('unhandledRejection:', e));
 process.on('SIGINT', () => {
