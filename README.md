@@ -14,7 +14,7 @@ QQ 群/好友戳一戳 ──► OneBot V11 (NapCat) ──► 本程序(WS 客�
 ## 环境要求
 
 - Node.js 18+ （下载地址：https://nodejs.org/zh-cn/download）
-- 任一 OneBot V11 实现（推荐 [NapCat](https://github.com/NapNeko/NapCatQQ)，文档：https://napcat.napneko.icu/）
+- 任一 OneBot V11 实现（推荐 [NapCat]([https://github.com/NapNeko/NapCatQQ](https://git.hiwiki.org/zh-CN/repo/xingyunstar/napcatqq))，文档：https://napcat.napneko.icu/）
 - 手机上安装 DG-LAB App 并已连接郊狼脉冲主机
 - 手机与电脑处于同一局域网；Windows 防火墙需放行控制台端口的**入站 TCP**（仅在手机连不上时才需要处理）
 
