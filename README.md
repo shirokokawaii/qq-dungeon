@@ -24,7 +24,8 @@ QQ 群/好友戳一戳 ──► OneBot V11 (NapCat) ──► 本程序(WS 客�
 ## 1.启动主程序并配对郊狼
 
 ```bash
-cd "郊狼 × QQ"      # 换成你的项目目录
+git clone git@github.com:shirokokawaii/qq-dungeon.git   # 或直接解压/进入已有目录
+cd qq-dungeon      # 换成你自己的项目目录
 npm install
 npm start
 ```
